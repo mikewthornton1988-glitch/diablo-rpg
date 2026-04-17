@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: diablo-rpg
+    env: node
+    plan: free
+    buildCommand: npm install && node src/setup-db.js
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PORT
+        value: 8000
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: game-data
+      mountPath: /opt/render/project/src/db
+      sizeGB: 1

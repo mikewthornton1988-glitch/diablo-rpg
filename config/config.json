@@ -1,0 +1,80 @@
+{
+  "server": {
+    "port": 8000,
+    "host": "0.0.0.0",
+    "jwt_secret": "CHANGE_THIS_IN_PRODUCTION_USE_ENV_VAR",
+    "jwt_expires": "7d"
+  },
+  "economy": {
+    "market_fee_percent": 2,
+    "vendor_multiplier": { "common": 1.0, "uncommon": 1.5, "rare": 2.5, "epic": 4.0, "legendary": 8.0 },
+    "starting_gold": 100,
+    "freecash_reward": 300,
+    "affiliate_link": "https://freecash.com/?ref=diablorpg"
+  },
+  "loot": {
+    "drop_rates": {
+      "common": 70,
+      "uncommon": 20,
+      "rare": 7,
+      "epic": 2.5,
+      "legendary": 0.5
+    },
+    "base_stats": {
+      "common":    { "dmg": [1,3],   "hp": [0,0],   "crit": 0,   "vendor_gold": 2  },
+      "uncommon":  { "dmg": [4,7],   "hp": [5,15],  "crit": 1,   "vendor_gold": 8  },
+      "rare":      { "dmg": [8,14],  "hp": [15,40], "crit": 2,   "vendor_gold": 25 },
+      "epic":      { "dmg": [15,25], "hp": [40,80], "crit": 5,   "vendor_gold": 80 },
+      "legendary": { "dmg": [30,60], "hp": [80,160],"crit": 10,  "vendor_gold": 200 }
+    }
+  },
+  "combat": {
+    "xp_per_kill": { "common": 10, "uncommon": 25, "rare": 50, "epic": 200, "legendary": 500 },
+    "level_xp_base": 100,
+    "level_xp_multiplier": 2,
+    "stats_per_level": { "hp": 5, "dmg": 3, "crit": 0.5 },
+    "auto_attack_interval_ms": 1000,
+    "skill_cooldowns": {
+      "warrior": { "Cleave": 8000, "Shield Bash": 12000, "War Cry": 20000 },
+      "rogue":   { "Backstab": 6000, "Smoke Bomb": 15000, "Shadow Step": 10000 },
+      "mage":    { "Fireball": 5000, "Ice Nova": 12000, "Teleport": 8000 }
+    }
+  },
+  "classes": {
+    "warrior": { "base_hp": 120, "base_dmg": 12, "base_crit": 3, "icon": "⚔️", "color": "#c0392b" },
+    "rogue":   { "base_hp": 80,  "base_dmg": 18, "base_crit": 8, "icon": "🗡️", "color": "#8e44ad" },
+    "mage":    { "base_hp": 60,  "base_dmg": 25, "base_crit": 5, "icon": "🔮", "color": "#2980b9" }
+  },
+  "monsters": [
+    { "id": "zombie",      "name": "Zombie",        "level": 1,  "hp": 30,  "dmg": 3,  "xp": 10,  "gold": [1,5],   "rarity": "common",    "color": "#5d8a3c" },
+    { "id": "skeleton",    "name": "Skeleton",      "level": 2,  "hp": 50,  "dmg": 6,  "xp": 25,  "gold": [3,10],  "rarity": "common",    "color": "#bdc3c7" },
+    { "id": "demon",       "name": "Demon",         "level": 5,  "hp": 100, "dmg": 12, "xp": 50,  "gold": [8,20],  "rarity": "uncommon",  "color": "#e74c3c" },
+    { "id": "lich",        "name": "Lich",          "level": 8,  "hp": 200, "dmg": 20, "xp": 200, "gold": [15,50], "rarity": "rare",      "color": "#9b59b6" },
+    { "id": "diablo",      "name": "Diablo",        "level": 15, "hp": 500, "dmg": 40, "xp": 500, "gold": [50,200],"rarity": "legendary", "color": "#c0392b" },
+    { "id": "fallen",      "name": "Fallen One",    "level": 3,  "hp": 70,  "dmg": 8,  "xp": 35,  "gold": [5,15],  "rarity": "common",    "color": "#e67e22" },
+    { "id": "goatman",     "name": "Goatman",       "level": 6,  "hp": 130, "dmg": 15, "xp": 75,  "gold": [10,30], "rarity": "uncommon",  "color": "#795548" },
+    { "id": "bloodlord",   "name": "Blood Lord",    "level": 10, "hp": 280, "dmg": 28, "xp": 250, "gold": [20,80], "rarity": "epic",      "color": "#8b0000" }
+  ],
+  "cosmetics": [
+    { "id": "crimson_cape",   "name": "Crimson Cape",      "price_cents": 99,  "rarity": "uncommon", "supply": 0,    "type": "cape",   "color": "#c0392b" },
+    { "id": "gold_aura",      "name": "Gold Aura",         "price_cents": 99,  "rarity": "rare",     "supply": 0,    "type": "aura",   "color": "#f1c40f" },
+    { "id": "dark_knight",    "name": "Dark Knight Skin",  "price_cents": 199, "rarity": "rare",     "supply": 0,    "type": "skin",   "color": "#2c3e50" },
+    { "id": "glowing_blade",  "name": "Glowing Blade",     "price_cents": 199, "rarity": "epic",     "supply": 0,    "type": "weapon_fx", "color": "#00ff88" },
+    { "id": "celestial_angel","name": "Celestial Angel",   "price_cents": 299, "rarity": "epic",     "supply": 0,    "type": "wings",  "color": "#ecf0f1" },
+    { "id": "shadow_cloak",   "name": "Shadow Cloak",      "price_cents": 299, "rarity": "epic",     "supply": 0,    "type": "cloak",  "color": "#1a1a2e" },
+    { "id": "inferno_set",    "name": "Inferno Set",       "price_cents": 499, "rarity": "legendary","supply": 1000, "type": "full_set","color": "#ff4500" }
+  ],
+  "map": {
+    "width": 64,
+    "height": 64,
+    "tile_size": 48,
+    "max_monsters_per_zone": 8,
+    "respawn_ms": 30000
+  },
+  "anticheat": {
+    "max_xp_per_second": 1000,
+    "max_gold_per_second": 500,
+    "max_damage_multiplier": 5,
+    "position_teleport_threshold": 10
+  }
+}

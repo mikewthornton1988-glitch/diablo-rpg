@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DIABLO RPG — Realm of Darkness</title>
+<script src="/sprites.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cinzel+Decorative:wght@700&family=MedievalSharp&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #0a0608;
+  --bg2:       #120d10;
+  --bg3:       #1a1118;
+  --panel:     #160e14cc;
+  --border:    #4a1a2a;
+  --border2:   #7a2a3a;
+  --gold:      #c8942a;
+  --gold2:     #f0c040;
+  --red:       #c0392b;
+  --red2:      #e74c3c;
+  --green:     #27ae60;
+  --blue:      #2980b9;
+  --purple:    #8e44ad;
+  --orange:    #e67e22;
+  --text:      #e8d8c0;
+  --text2:     #a08060;
+  --common:    #9e9e9e;
+  --uncommon:  #4caf50;
+  --rare:      #2196f3;
+  --epic:      #9c27b0;
+  --legendary: #ff9800;
+  --font-title: 'Cinzel Decorative', serif;
+  --font-main:  'Cinzel', serif;
+  --font-body:  'Georgia', serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font-body); }
+
+/* === SCREENS === */
+#screen-login, #screen-game { position: fixed; inset: 0; }
+#screen-login { display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, #1a0810 0%, #0a0406 100%); }
+#screen-game  { display: none; }
+
+/* === LOGIN / REGISTER === */
+.auth-box {
+  width: 420px; padding: 40px 36px; border-radius: 4px;
+  background: linear-gradient(160deg, #1c1018 0%, #110a0e 100%);
+  border: 1px solid var(--border2);
+  box-shadow: 0 0 60px #8b0000aa, inset 0 0 40px #00000088;
+  position: relative;
+}
+.auth-box::before {
+  content: ''; position: absolute; inset: -2px; border-radius: 6px;
+  background: linear-gradient(135deg, #7a2a3a, transparent 40%, #7a2a3a);
+  z-index: -1;
+}
+.auth-title {
+  text-align: center; font-family: var(--font-title); font-size: 28px;
+  color: var(--gold2); text-shadow: 0 0 20px #c8942a88; margin-bottom: 8px;
+}
+.auth-sub { text-align: center; color: var(--text2); font-size: 12px; margin-bottom: 28px; letter-spacing: 3px; text-transform: uppercase; }
+.auth-tabs { display: flex; margin-bottom: 24px; border-bottom: 1px solid var(--border2); }
+.auth-tab { flex: 1; padding: 10px; text-align: center; cursor: pointer; font-family: var(--font-main); font-size: 13px; color: var(--text2); transition: all .2s; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.auth-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+.auth-field { margin-bottom: 16px; }
+.auth-field label { display: block; font-size: 11px; color: var(--text2); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+.auth-field input, .auth-field select {
+  width: 100%; padding: 10px 14px; background: #0d0810; border: 1px solid var(--border);
+  border-radius: 2px; color: var(--text); font-size: 14px; outline: none; transition: border .2s;
+}
+.auth-field input:focus, .auth-field select:focus { border-color: var(--gold); }
+.auth-field select option { background: #1a1018; }
+.class-select { display: flex; gap: 8px; margin-bottom: 16px; }
+.class-btn {
+  flex: 1; padding: 12px 8px; border: 1px solid var(--border); background: #0d0810;
+  border-radius: 2px; cursor: pointer; text-align: center; transition: all .2s;
+  font-family: var(--font-main); font-size: 11px; color: var(--text2);
+}
+.class-btn:hover, .class-btn.selected { border-color: var(--gold); color: var(--gold); background: #1a0d14; }
+.class-btn .class-icon { font-size: 24px; display: block; margin-bottom: 4px; }
+.btn-primary {
+  width: 100%; padding: 13px; background: linear-gradient(135deg, #8b1a1a, #c0392b);
+  border: none; border-radius: 2px; color: var(--gold2); font-family: var(--font-main);
+  font-size: 15px; font-weight: 700; cursor: pointer; letter-spacing: 2px; text-transform: uppercase;
+  transition: all .2s; box-shadow: 0 0 20px #c0392b44;
+}
+.btn-primary:hover { background: linear-gradient(135deg, #c0392b, #e74c3c); box-shadow: 0 0 30px #c0392b88; }
+.auth-error { color: var(--red2); font-size: 12px; text-align: center; margin-top: 12px; min-height: 18px; }
+.flames { position: absolute; top: -40px; left: 0; right: 0; height: 40px; pointer-events: none; overflow: visible; }
+
+/* === HUD === */
+#hud {
+  position: absolute; inset: 0; pointer-events: none; z-index: 10;
+  display: flex; flex-direction: column;
+}
+#hud-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 12px 16px; pointer-events: none;
+}
+.hud-stat-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--panel); border: 1px solid var(--border2);
+  padding: 8px 14px; border-radius: 2px; pointer-events: all;
+}
+#bar-hp { width: 220px; }
+.bar-label { font-family: var(--font-main); font-size: 11px; color: var(--text2); min-width: 28px; letter-spacing: 1px; }
+.bar-track { flex: 1; height: 14px; background: #1a0808; border: 1px solid #3a1010; border-radius: 2px; overflow: hidden; }
+.bar-fill { height: 100%; transition: width .3s; border-radius: 1px; }
+.bar-fill.hp  { background: linear-gradient(90deg, #8b0000, #c0392b, #e74c3c); }
+.bar-fill.xp  { background: linear-gradient(90deg, #1a4a8a, #2980b9, #3498db); }
+.bar-val { font-size: 10px; color: var(--text2); min-width: 60px; text-align: right; }
+
+#hud-player-info {
+  background: var(--panel); border: 1px solid var(--border2); padding: 8px 16px;
+  display: flex; gap: 16px; align-items: center; pointer-events: all; border-radius: 2px;
+}
+.player-name-hud { font-family: var(--font-main); font-size: 14px; color: var(--gold); }
+.player-level-hud { font-size: 12px; color: var(--text2); }
+.player-gold-hud { font-size: 13px; color: var(--gold2); }
+.player-gold-hud::before { content: '◈ '; }
+
+#hud-skills {
+  display: flex; gap: 6px; pointer-events: all; padding: 8px;
+  background: var(--panel); border: 1px solid var(--border2); border-radius: 2px;
+}
+.skill-btn {
+  width: 52px; height: 52px; border: 1px solid var(--border2); background: #0d0810;
+  border-radius: 2px; cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px; transition: all .2s;
+  font-family: var(--font-main); font-size: 9px; color: var(--text2);
+  pointer-events: all; position: relative;
+}
+.skill-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+.skill-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.skill-btn .skill-icon { font-size: 20px; }
+.skill-cd-overlay {
+  position: absolute; inset: 0; background: #00000088; border-radius: 2px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: #fff; font-family: var(--font-main);
+}
+
+#hud-bottom {
+  margin-top: auto; padding: 12px 16px; display: flex; justify-content: space-between;
+  align-items: flex-end; pointer-events: none;
+}
+#minimap-canvas {
+  border: 1px solid var(--border2); border-radius: 2px; pointer-events: all;
+  background: #0a0608; width: 128px; height: 128px;
+}
+
+/* === PANELS === */
+.panel {
+  position: absolute; background: linear-gradient(160deg, #160e14ee, #0e0810ee);
+  border: 1px solid var(--border2); border-radius: 3px; box-shadow: 0 8px 40px #00000099;
+  z-index: 100; pointer-events: all;
+}
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px 10px; border-bottom: 1px solid var(--border); cursor: move;
+}
+.panel-title { font-family: var(--font-title); font-size: 16px; color: var(--gold); letter-spacing: 1px; }
+.panel-close {
+  width: 24px; height: 24px; border: 1px solid var(--border); background: none;
+  cursor: pointer; color: var(--text2); font-size: 14px; display: flex;
+  align-items: center; justify-content: center; border-radius: 2px; transition: all .2s;
+}
+.panel-close:hover { border-color: var(--red); color: var(--red); }
+
+#panel-inventory { width: 340px; right: 16px; top: 80px; }
+#panel-market    { width: 520px; left: 50%; transform: translateX(-50%); top: 60px; max-height: 80vh; }
+#panel-char      { width: 300px; left: 16px; top: 80px; }
+#panel-chat      { width: 320px; left: 16px; bottom: 160px; }
+#panel-cosmetics { width: 400px; left: 50%; transform: translateX(-50%); top: 60px; max-height: 80vh; }
+#panel-leaderboard { width: 340px; right: 16px; bottom: 20px; }
+
+/* INVENTORY */
+.inv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 12px; }
+.inv-slot {
+  width: 52px; height: 52px; border: 1px solid var(--border); background: #0a0608;
+  border-radius: 2px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 20px; position: relative; transition: border .15s;
+  image-rendering: pixelated;
+}
+.inv-slot:hover { border-color: var(--gold); }
+.inv-slot.equipped { border-color: var(--gold2); background: #1a1408; }
+.inv-slot .rarity-dot { position: absolute; bottom: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; }
+.inv-slot .item-qty { position: absolute; bottom: 1px; right: 2px; font-size: 10px; color: var(--text2); }
+.inv-empty { text-align: center; color: var(--text2); font-size: 12px; padding: 20px; }
+
+/* ITEM TOOLTIP */
+#item-tooltip {
+  position: fixed; z-index: 999; background: linear-gradient(160deg, #1a0d18, #110a10);
+  border: 1px solid var(--border2); padding: 14px 16px; border-radius: 3px;
+  min-width: 200px; max-width: 280px; pointer-events: none; display: none;
+  box-shadow: 0 8px 30px #00000099;
+}
+.tt-name { font-family: var(--font-main); font-size: 15px; margin-bottom: 4px; font-weight: 700; }
+.tt-rarity { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+.tt-stat { font-size: 12px; color: var(--text); display: flex; justify-content: space-between; margin-bottom: 3px; }
+.tt-stat .stat-val { color: var(--gold2); }
+.tt-actions { display: flex; gap: 6px; margin-top: 12px; }
+.tt-btn { flex: 1; padding: 6px; font-size: 11px; cursor: pointer; border-radius: 2px; font-family: var(--font-main); transition: all .15s; }
+.tt-btn.equip { background: #1a4a1a; border: 1px solid #2a6a2a; color: #4caf50; }
+.tt-btn.sell  { background: #2a1a0a; border: 1px solid #4a3010; color: var(--gold); }
+.tt-btn.list  { background: #1a1a4a; border: 1px solid #2a2a6a; color: #64b5f6; }
+.tt-btn:hover { filter: brightness(1.3); }
+
+/* CHARACTER PANEL */
+.char-section { padding: 12px 16px; }
+.char-section h3 { font-family: var(--font-main); font-size: 12px; color: var(--text2); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.char-stat-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+.char-stat-row .stat-name { color: var(--text2); }
+.char-stat-row .stat-val  { color: var(--gold2); font-family: var(--font-main); }
+.equip-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.equip-slot { border: 1px solid var(--border); background: #0a0608; padding: 8px; border-radius: 2px; cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; transition: border .15s; }
+.equip-slot:hover { border-color: var(--gold); }
+.equip-slot .slot-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+.equip-slot .slot-item  { font-size: 12px; color: var(--text); }
+
+/* MARKET PANEL */
+.market-filters { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.market-filter-select { padding: 5px 8px; background: #0d0810; border: 1px solid var(--border); color: var(--text); font-size: 12px; border-radius: 2px; }
+.market-search { flex: 1; min-width: 120px; padding: 5px 8px; background: #0d0810; border: 1px solid var(--border); color: var(--text); font-size: 12px; border-radius: 2px; outline: none; }
+.market-search:focus { border-color: var(--gold); }
+.market-list { overflow-y: auto; max-height: 400px; padding: 8px; }
+.market-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border: 1px solid var(--border); background: #0a0810; margin-bottom: 4px;
+  border-radius: 2px; cursor: pointer; transition: all .15s;
+}
+.market-item:hover { border-color: var(--gold); background: #120d14; }
+.market-item-icon { font-size: 22px; width: 36px; text-align: center; }
+.market-item-info { flex: 1; }
+.market-item-name { font-family: var(--font-main); font-size: 13px; }
+.market-item-sub  { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.market-item-price { font-family: var(--font-main); font-size: 14px; color: var(--gold2); }
+.market-item-price::before { content: '◈ '; font-size: 10px; }
+.market-sell-form { padding: 12px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center; }
+.market-price-input { flex: 1; padding: 8px; background: #0d0810; border: 1px solid var(--border); color: var(--text); font-size: 13px; border-radius: 2px; outline: none; }
+.market-price-input:focus { border-color: var(--gold); }
+.btn-small {
+  padding: 8px 14px; font-size: 12px; font-family: var(--font-main); cursor: pointer;
+  border-radius: 2px; transition: all .15s; letter-spacing: 1px;
+}
+.btn-gold  { background: #2a1a08; border: 1px solid var(--gold); color: var(--gold); }
+.btn-gold:hover { background: var(--gold); color: #0a0608; }
+.btn-red   { background: #2a0808; border: 1px solid var(--red); color: var(--red); }
+.btn-red:hover { background: var(--red); color: #fff; }
+.btn-blue  { background: #081828; border: 1px solid var(--blue); color: var(--blue); }
+.btn-blue:hover { background: var(--blue); color: #fff; }
+
+/* CHAT */
+.chat-messages { height: 180px; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+.chat-msg { font-size: 12px; }
+.chat-msg .chat-user { font-weight: bold; }
+.chat-msg .chat-user.warrior { color: #e57373; }
+.chat-msg .chat-user.rogue   { color: #ba68c8; }
+.chat-msg .chat-user.mage    { color: #64b5f6; }
+.chat-msg.system { color: var(--gold); font-style: italic; }
+.chat-input-row { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--border); }
+.chat-input { flex: 1; padding: 7px 10px; background: #0d0810; border: 1px solid var(--border); color: var(--text); font-size: 12px; border-radius: 2px; outline: none; }
+.chat-input:focus { border-color: var(--gold); }
+.chat-send { padding: 7px 14px; font-size: 11px; font-family: var(--font-main); background: #1a0808; border: 1px solid var(--border2); color: var(--gold); cursor: pointer; border-radius: 2px; }
+
+/* COSMETICS */
+.cosmetics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px; overflow-y: auto; max-height: 400px; }
+.cosmetic-card {
+  border: 1px solid var(--border); background: #0a0810; border-radius: 3px;
+  padding: 14px 10px; text-align: center; cursor: pointer; transition: all .2s;
+}
+.cosmetic-card:hover { border-color: var(--gold); background: #120d14; }
+.cosmetic-card.owned { border-color: var(--green); }
+.cosmetic-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+.cosmetic-name { font-family: var(--font-main); font-size: 12px; color: var(--text); margin-bottom: 4px; }
+.cosmetic-price { font-size: 11px; color: var(--gold); }
+.cosmetic-supply { font-size: 10px; color: var(--text2); margin-top: 2px; }
+.freecash-banner {
+  margin: 10px 14px; padding: 12px; border: 1px solid var(--gold); background: #1a1208;
+  border-radius: 3px; text-align: center;
+}
+.freecash-banner a { color: var(--gold2); text-decoration: none; font-family: var(--font-main); font-size: 13px; }
+
+/* LEADERBOARD */
+.lb-row { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.lb-rank { font-family: var(--font-main); color: var(--text2); width: 20px; text-align: center; }
+.lb-rank.top { color: var(--gold2); }
+.lb-name { flex: 1; font-family: var(--font-main); color: var(--text); }
+.lb-level { color: var(--text2); font-size: 11px; }
+.lb-kills { color: var(--red2); font-size: 11px; }
+
+/* CANVAS */
+#game-canvas { width: 100%; height: 100%; display: block; }
+
+/* TOP MENU BAR */
+#menu-bar {
+  position: absolute; top: 0; left: 0; right: 0; height: 48px;
+  background: linear-gradient(90deg, #0e0810, #140a12, #0e0810);
+  border-bottom: 1px solid var(--border2); display: flex; align-items: center;
+  padding: 0 12px; gap: 4px; z-index: 20; pointer-events: all;
+}
+.menu-btn {
+  padding: 6px 14px; font-size: 12px; font-family: var(--font-main); cursor: pointer;
+  background: none; border: 1px solid transparent; color: var(--text2); border-radius: 2px;
+  transition: all .2s; letter-spacing: 1px;
+}
+.menu-btn:hover, .menu-btn.active { border-color: var(--gold); color: var(--gold); background: #1a0d14; }
+.menu-title { font-family: var(--font-title); font-size: 18px; color: var(--gold); margin-right: 16px; text-shadow: 0 0 10px var(--gold); }
+.menu-sep { width: 1px; height: 20px; background: var(--border2); margin: 0 4px; }
+.menu-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.online-count { font-size: 11px; color: var(--green); }
+.online-count::before { content: '● '; }
+
+/* NOTIFICATIONS */
+#notifications { position: absolute; top: 60px; right: 16px; z-index: 200; width: 300px; pointer-events: none; }
+.notif {
+  background: linear-gradient(135deg, #1a0d18, #0e0810); border: 1px solid var(--border2);
+  padding: 12px 16px; margin-bottom: 6px; border-radius: 3px; font-size: 13px;
+  animation: notif-in .3s ease; box-shadow: 0 4px 20px #00000066;
+  display: flex; align-items: center; gap: 10px;
+}
+.notif.xp    { border-left: 3px solid var(--blue);   }
+.notif.gold  { border-left: 3px solid var(--gold);   }
+.notif.drop  { border-left: 3px solid var(--purple); }
+.notif.level { border-left: 3px solid var(--orange); box-shadow: 0 0 20px var(--orange); }
+.notif.crit  { border-left: 3px solid var(--red2);   }
+.notif.death { border-left: 3px solid #333;           }
+@keyframes notif-in { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:translateX(0); } }
+
+/* DAMAGE NUMBERS */
+.dmg-float {
+  position: absolute; pointer-events: none; font-family: var(--font-main); font-weight: 700;
+  font-size: 18px; z-index: 50; animation: float-up 1.2s forwards;
+}
+.dmg-float.crit  { font-size: 24px; color: #ff4444; text-shadow: 0 0 8px #ff0000; }
+.dmg-float.normal { color: #ffaa44; }
+.dmg-float.heal  { color: #44ff88; }
+@keyframes float-up { 0%{opacity:1;transform:translateY(0);} 100%{opacity:0;transform:translateY(-60px);} }
+
+/* LOADING SCREEN */
+#loading {
+  position: fixed; inset: 0; z-index: 9999; background: #0a0608;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.loading-title { font-family: var(--font-title); font-size: 48px; color: var(--gold); text-shadow: 0 0 40px #c8942a; margin-bottom: 16px; }
+.loading-bar-track { width: 300px; height: 4px; background: #1a0810; border: 1px solid var(--border2); border-radius: 2px; overflow: hidden; }
+.loading-bar-fill { height: 100%; background: linear-gradient(90deg, #8b0000, #c0392b); width: 0%; transition: width .3s; }
+.loading-text { margin-top: 16px; font-size: 13px; color: var(--text2); letter-spacing: 3px; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #0a0608; } ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* MOBILE */
+@media (max-width: 768px) {
+  #panel-market, #panel-char, #panel-inventory { width: 95vw; left: 2.5vw; transform: none; right: auto; }
+  #panel-chat { width: 95vw; left: 2.5vw; }
+  .auth-box { width: 95vw; padding: 28px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="loading-title">DIABLO RPG</div>
+  <div style="color:var(--text2);font-size:13px;letter-spacing:4px;margin-bottom:24px;">REALM OF DARKNESS</div>
+  <div class="loading-bar-track"><div class="loading-bar-fill" id="load-bar"></div></div>
+  <div class="loading-text" id="load-text">SUMMONING DARKNESS...</div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="screen-login">
+  <div class="auth-box">
+    <svg class="flames" viewBox="0 0 420 50"><defs><radialGradient id="fg" cx="50%" cy="100%"><stop offset="0%" stop-color="#c0392b" stop-opacity="0.8"/><stop offset="100%" stop-color="#8b0000" stop-opacity="0"/></radialGradient></defs><ellipse cx="210" cy="50" rx="200" ry="40" fill="url(#fg)"/></svg>
+    <div class="auth-title">⚔ DIABLO RPG ⚔</div>
+    <div class="auth-sub">Realm of Eternal Darkness</div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')" id="tab-login">ENTER REALM</div>
+      <div class="auth-tab" onclick="switchTab('register')" id="tab-register">CREATE HERO</div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="form-login">
+      <div class="auth-field"><label>Username</label><input type="text" id="login-user" placeholder="Your hero name" autocomplete="username"/></div>
+      <div class="auth-field"><label>Password</label><input type="password" id="login-pass" placeholder="••••••" autocomplete="current-password"/></div>
+      <button class="btn-primary" onclick="doLogin()">⚔ ENTER THE REALM</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="form-register" style="display:none">
+      <div class="auth-field"><label>Hero Name</label><input type="text" id="reg-user" placeholder="Choose your legend" autocomplete="username"/></div>
+      <div class="auth-field"><label>Password</label><input type="password" id="reg-pass" placeholder="Min 6 characters" autocomplete="new-password"/></div>
+      <div class="auth-field"><label>Choose Class</label></div>
+      <div class="class-select">
+        <div class="class-btn selected" onclick="selectClass('warrior')" id="cls-warrior"><span class="class-icon">⚔️</span>WARRIOR<br><small style="color:var(--text2)">Tank · Melee</small></div>
+        <div class="class-btn" onclick="selectClass('rogue')" id="cls-rogue"><span class="class-icon">🗡️</span>ROGUE<br><small style="color:var(--text2)">Speed · Crit</small></div>
+        <div class="class-btn" onclick="selectClass('mage')" id="cls-mage"><span class="class-icon">🔮</span>MAGE<br><small style="color:var(--text2)">Magic · AOE</small></div>
+      </div>
+      <button class="btn-primary" onclick="doRegister()">🔥 FORGE YOUR LEGEND</button>
+    </div>
+
+    <div class="auth-error" id="auth-error"></div>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="screen-game">
+  <canvas id="game-canvas"></canvas>
+
+  <!-- MENU BAR -->
+  <div id="menu-bar">
+    <span class="menu-title">⚔ DIABLO</span>
+    <button class="menu-btn" onclick="togglePanel('panel-char')">CHARACTER</button>
+    <button class="menu-btn" onclick="togglePanel('panel-inventory')">INVENTORY</button>
+    <button class="menu-btn" onclick="openMarket()">MARKET</button>
+    <button class="menu-btn" onclick="togglePanel('panel-cosmetics')">SHOP</button>
+    <button class="menu-btn" onclick="togglePanel('panel-leaderboard')">RANKS</button>
+    <div class="menu-sep"></div>
+    <button class="menu-btn" onclick="togglePanel('panel-chat')">CHAT</button>
+    <div class="menu-right">
+      <span class="online-count" id="online-display">0 Online</span>
+      <button class="menu-btn" onclick="doLogout()" style="color:var(--red2)">LOGOUT</button>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div id="hud-top">
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:56px;">
+        <div class="hud-stat-bar" id="bar-hp">
+          <span class="bar-label">HP</span>
+          <div class="bar-track"><div class="bar-fill hp" id="hp-fill" style="width:100%"></div></div>
+          <span class="bar-val" id="hp-text">100/100</span>
+        </div>
+        <div class="hud-stat-bar">
+          <span class="bar-label">XP</span>
+          <div class="bar-track"><div class="bar-fill xp" id="xp-fill" style="width:0%"></div></div>
+          <span class="bar-val" id="xp-text">0</span>
+        </div>
+      </div>
+
+      <div id="hud-player-info" style="margin-top:56px;">
+        <div>
+          <div class="player-name-hud" id="hud-name">Hero</div>
+          <div class="player-level-hud" id="hud-level">Lvl 1 Warrior</div>
+        </div>
+        <div class="player-gold-hud" id="hud-gold">0</div>
+      </div>
+
+      <div id="hud-skills" style="margin-top:56px;" id="skill-bar"></div>
+    </div>
+
+    <div id="hud-bottom">
+      <canvas id="minimap-canvas" width="128" height="128"></canvas>
+      <div style="background:var(--panel);border:1px solid var(--border2);padding:8px 14px;border-radius:2px;font-size:11px;color:var(--text2);">
+        <div>WASD / Click to Move</div>
+        <div>Click Monster to Attack</div>
+        <div>1/2/3 — Skills</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ITEM TOOLTIP -->
+  <div id="item-tooltip">
+    <div class="tt-name" id="tt-name">—</div>
+    <div class="tt-rarity" id="tt-rarity">—</div>
+    <div id="tt-stats"></div>
+    <div class="tt-actions" id="tt-actions"></div>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div id="notifications"></div>
+
+  <!-- INVENTORY PANEL -->
+  <div class="panel" id="panel-inventory" style="display:none">
+    <div class="panel-header">
+      <span class="panel-title">⚔ INVENTORY</span>
+      <button class="panel-close" onclick="hidePanel('panel-inventory')">✕</button>
+    </div>
+    <div class="inv-grid" id="inv-grid"></div>
+    <div style="padding:8px 12px;border-top:1px solid var(--border);font-size:11px;color:var(--text2);">
+      <span id="inv-count">0/50 slots</span>
+    </div>
+  </div>
+
+  <!-- CHARACTER PANEL -->
+  <div class="panel" id="panel-char" style="display:none">
+    <div class="panel-header">
+      <span class="panel-title">⚔ CHARACTER</span>
+      <button class="panel-close" onclick="hidePanel('panel-char')">✕</button>
+    </div>
+    <div class="char-section">
+      <h3>Stats</h3>
+      <div class="char-stat-row"><span class="stat-name">Class</span><span class="stat-val" id="cs-class">—</span></div>
+      <div class="char-stat-row"><span class="stat-name">Level</span><span class="stat-val" id="cs-level">—</span></div>
+      <div class="char-stat-row"><span class="stat-name">HP</span><span class="stat-val" id="cs-hp">—</span></div>
+      <div class="char-stat-row"><span class="stat-name">Damage</span><span class="stat-val" id="cs-dmg">—</span></div>
+      <div class="char-stat-row"><span class="stat-name">Crit Chance</span><span class="stat-val" id="cs-crit">—</span></div>
+      <div class="char-stat-row"><span class="stat-name">Kills</span><span class="stat-val" id="cs-kills">—</span></div>
+      <div class="char-stat-row"><span class="stat-name">Gold</span><span class="stat-val" id="cs-gold">—</span></div>
+    </div>
+    <div class="char-section">
+      <h3>Equipment</h3>
+      <div class="equip-slots" id="equip-slots"></div>
+    </div>
+  </div>
+
+  <!-- MARKET PANEL -->
+  <div class="panel" id="panel-market" style="display:none">
+    <div class="panel-header">
+      <span class="panel-title">⚔ MARKETPLACE</span>
+      <button class="panel-close" onclick="hidePanel('panel-market')">✕</button>
+    </div>
+    <div class="market-filters">
+      <select class="market-filter-select" id="mkt-rarity" onchange="loadMarket()">
+        <option value="">All Rarities</option>
+        <option value="common">Common</option>
+        <option value="uncommon">Uncommon</option>
+        <option value="rare">Rare</option>
+        <option value="epic">Epic</option>
+        <option value="legendary">Legendary</option>
+      </select>
+      <select class="market-filter-select" id="mkt-type" onchange="loadMarket()">
+        <option value="">All Types</option>
+        <option value="sword">Sword</option>
+        <option value="axe">Axe</option>
+        <option value="staff">Staff</option>
+        <option value="armor">Armor</option>
+        <option value="ring">Ring</option>
+        <option value="helm">Helm</option>
+      </select>
+      <select class="market-filter-select" id="mkt-sort" onchange="loadMarket()">
+        <option value="newest">Newest</option>
+        <option value="price_asc">Cheapest</option>
+        <option value="price_desc">Most Expensive</option>
+        <option value="rarity">By Rarity</option>
+      </select>
+    </div>
+    <div class="market-list" id="market-list"><div class="inv-empty">Loading market...</div></div>
+    <div class="market-sell-form">
+      <span style="font-size:12px;color:var(--text2);font-family:var(--font-main);">SELL ITEM:</span>
+      <select id="sell-item-select" style="flex:1;padding:7px;background:#0d0810;border:1px solid var(--border);color:var(--text);font-size:12px;border-radius:2px;">
+        <option value="">Select item from inventory...</option>
+      </select>
+      <input class="market-price-input" type="number" id="sell-price" placeholder="Price ◈" min="1" style="width:100px"/>
+      <button class="btn-small btn-gold" onclick="listItemOnMarket()">LIST</button>
+    </div>
+  </div>
+
+  <!-- CHAT PANEL -->
+  <div class="panel" id="panel-chat" style="display:none">
+    <div class="panel-header" style="cursor:default">
+      <span class="panel-title">⚔ CHAT</span>
+      <button class="panel-close" onclick="hidePanel('panel-chat')">✕</button>
+    </div>
+    <div class="chat-messages" id="chat-msgs"></div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input" placeholder="Say something..." maxlength="200" onkeydown="if(event.key==='Enter')sendChat()"/>
+      <button class="chat-send" onclick="sendChat()">SEND</button>
+    </div>
+  </div>
+
+  <!-- COSMETICS PANEL -->
+  <div class="panel" id="panel-cosmetics" style="display:none">
+    <div class="panel-header">
+      <span class="panel-title">✨ COSMETICS SHOP</span>
+      <button class="panel-close" onclick="hidePanel('panel-cosmetics')">✕</button>
+    </div>
+    <div class="freecash-banner">
+      🎁 Earn FREE cosmetics via <a href="#" onclick="openFreecash()">FreeCash — Complete offers for points!</a>
+    </div>
+    <div class="cosmetics-grid" id="cosmetics-grid"></div>
+  </div>
+
+  <!-- LEADERBOARD PANEL -->
+  <div class="panel" id="panel-leaderboard" style="display:none">
+    <div class="panel-header">
+      <span class="panel-title">🏆 LEADERBOARD</span>
+      <button class="panel-close" onclick="hidePanel('panel-leaderboard')">✕</button>
+    </div>
+    <div id="lb-list" style="overflow-y:auto;max-height:300px;"></div>
+  </div>
+
+</div><!-- /screen-game -->
+
+<script>
+// ============================================================
+// DIABLO RPG — GAME CLIENT
+// ============================================================
+
+const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  ? `http://${window.location.hostname}:8000`
+  : window.location.origin;
+
+let TOKEN = localStorage.getItem('drpg_token') || null;
+let PLAYER = null;
+let WS = null;
+let selectedClass = 'warrior';
+let monsters = [];
+let otherPlayers = [];
+let selectedMonster = null;
+let selectedItem = null;
+let ownedCosmetics = [];
+
+// ============================================================
+// AUTH
+// ============================================================
+function switchTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab==='login');
+  document.getElementById('tab-register').classList.toggle('active', tab==='register');
+  document.getElementById('form-login').style.display = tab==='login' ? '' : 'none';
+  document.getElementById('form-register').style.display = tab==='register' ? '' : 'none';
+  document.getElementById('auth-error').textContent = '';
+}
+function selectClass(cls) {
+  selectedClass = cls;
+  ['warrior','rogue','mage'].forEach(c => document.getElementById('cls-'+c).classList.toggle('selected', c===cls));
+}
+async function doLogin() {
+  const username = document.getElementById('login-user').value.trim();
+  const password = document.getElementById('login-pass').value;
+  if (!username || !password) { showAuthError('Enter username and password'); return; }
+  try {
+    const r = await apiFetch('/api/auth/login', 'POST', { username, password });
+    TOKEN = r.token; PLAYER = r.player;
+    localStorage.setItem('drpg_token', TOKEN);
+    startGame();
+  } catch(e) { showAuthError(e.message || 'Login failed'); }
+}
+async function doRegister() {
+  const username = document.getElementById('reg-user').value.trim();
+  const password = document.getElementById('reg-pass').value;
+  if (!username || !password) { showAuthError('Fill all fields'); return; }
+  try {
+    const r = await apiFetch('/api/auth/register', 'POST', { username, password, class: selectedClass });
+    TOKEN = r.token; PLAYER = r.player;
+    localStorage.setItem('drpg_token', TOKEN);
+    startGame();
+  } catch(e) { showAuthError(e.message || 'Registration failed'); }
+}
+function doLogout() {
+  TOKEN = null; PLAYER = null;
+  localStorage.removeItem('drpg_token');
+  if (WS) WS.close();
+  document.getElementById('screen-game').style.display = 'none';
+  document.getElementById('screen-login').style.display = 'flex';
+}
+function showAuthError(msg) { document.getElementById('auth-error').textContent = msg; }
+
+// ============================================================
+// API HELPER
+// ============================================================
+async function apiFetch(path, method='GET', body=null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (TOKEN) opts.headers['Authorization'] = `Bearer ${TOKEN}`;
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+  return data;
+}
+
+// ============================================================
+// GAME START
+// ============================================================
+async function startGame() {
+  loadProgress(20, 'INITIALIZING REALM...');
+  document.getElementById('screen-login').style.display = 'none';
+  document.getElementById('screen-game').style.display = 'block';
+
+  // Load full player data
+  try {
+    PLAYER = await apiFetch('/api/player/me');
+  } catch(e) { console.warn('Could not load player:', e); }
+
+  loadProgress(40, 'GENERATING PIXEL ART...');
+  initCanvas(); // sprites prewarm here
+  loadProgress(65, 'SPAWNING MONSTERS...');
+  connectWebSocket();
+  buildSkillBar();
+  updateHUD();
+  loadProgress(80, 'LOADING WORLD...');
+
+  // Load cosmetics
+  try {
+    const cd = await apiFetch('/api/cosmetics/my');
+    ownedCosmetics = (cd.cosmetics||[]).map(c=>c.id);
+  } catch {}
+
+  loadProgress(100, 'ENTERING DARKNESS...');
+  setTimeout(() => {
+    document.getElementById('loading').style.display = 'none';
+    loadLeaderboard();
+  }, 600);
+}
+
+function loadProgress(pct, text) {
+  document.getElementById('load-bar').style.width = pct + '%';
+  document.getElementById('load-text').textContent = text;
+}
+
+// Auto-login if token exists
+window.addEventListener('load', async () => {
+  await new Promise(r => setTimeout(r, 400));
+  if (TOKEN) {
+    try {
+      PLAYER = await apiFetch('/api/player/me');
+      startGame();
+    } catch { TOKEN = null; localStorage.removeItem('drpg_token'); document.getElementById('loading').style.display='none'; }
+  } else {
+    document.getElementById('loading').style.display = 'none';
+  }
+});
+
+// ============================================================
+// CANVAS GAME ENGINE
+// ============================================================
+const TILE = 48;
+const MAP_W = 64, MAP_H = 64;
+
+let canvas, ctx, miniCanvas, miniCtx;
+let camX = 0, camY = 0;
+let keys = {};
+let playerPos = { x: 16, y: 16 };
+let targetPos = null;
+let lastFrame = 0;
+let particles = [];
+let floatingTexts = [];
+const MOVE_SPEED = 5; // tiles/sec
+
+// Tile types — procedural generation
+let tileMap = null;
+function generateMap() {
+  tileMap = [];
+  for (let y = 0; y < MAP_H; y++) {
+    tileMap[y] = [];
+    for (let x = 0; x < MAP_W; x++) {
+      const r = Math.random();
+      let t = 0; // floor
+      if (x===0||y===0||x===MAP_W-1||y===MAP_H-1) t = 1; // wall
+      else if (r < 0.04) t = 2; // rock
+      else if (r < 0.07) t = 3; // blood
+      tileMap[y][x] = t;
+    }
+  }
+}
+
+// Tile colors
+const TILE_COLORS = [
+  '#1a1018', // floor
+  '#0a0608', // wall
+  '#2a2020', // rock
+  '#2a0808', // blood
+];
+
+function initCanvas() {
+  canvas = document.getElementById('game-canvas');
+  ctx = canvas.getContext('2d');
+  miniCanvas = document.getElementById('minimap-canvas');
+  miniCtx = miniCanvas.getContext('2d');
+  generateMap();
+  // Prewarm all pixel art sprites
+  SpriteEngine.prewarmTiles(tileMap, MAP_W, MAP_H);
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+  canvas.addEventListener('click', onCanvasClick);
+  canvas.addEventListener('mousemove', onCanvasMouseMove);
+  document.addEventListener('keydown', e => { keys[e.key] = true; handleHotkey(e); });
+  document.addEventListener('keyup',  e => { keys[e.key] = false; });
+  requestAnimationFrame(gameLoop);
+}
+
+function resizeCanvas() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function gameLoop(ts) {
+  requestAnimationFrame(gameLoop);
+  const dt = Math.min((ts - lastFrame) / 1000, 0.05);
+  lastFrame = ts;
+  update(dt);
+  render();
+  renderMinimap();
+}
+
+function update(dt) {
+  // WASD movement
+  let dx = 0, dy = 0;
+  if (keys['w']||keys['W']||keys['ArrowUp'])    dy -= 1;
+  if (keys['s']||keys['S']||keys['ArrowDown'])  dy += 1;
+  if (keys['a']||keys['A']||keys['ArrowLeft'])  dx -= 1;
+  if (keys['d']||keys['D']||keys['ArrowRight']) dx += 1;
+  if (dx !== 0 || dy !== 0) {
+    const len = Math.sqrt(dx*dx+dy*dy);
+    const nx = playerPos.x + (dx/len) * MOVE_SPEED * dt;
+    const ny = playerPos.y + (dy/len) * MOVE_SPEED * dt;
+    if (isWalkable(nx, ny)) { playerPos.x = nx; playerPos.y = ny; targetPos = null; }
+    if (WS && WS.readyState===1) WS.send(JSON.stringify({ type:'move', x:playerPos.x, y:playerPos.y }));
+  }
+
+  // Click-to-move
+  if (targetPos) {
+    const tx = targetPos.x - playerPos.x, ty = targetPos.y - playerPos.y;
+    const dist = Math.sqrt(tx*tx+ty*ty);
+    if (dist < 0.2) { targetPos = null; }
+    else {
+      const speed = MOVE_SPEED * dt;
+      const nx = playerPos.x + (tx/dist)*speed;
+      const ny = playerPos.y + (ty/dist)*speed;
+      if (isWalkable(nx, ny)) { playerPos.x = nx; playerPos.y = ny; }
+      if (WS && WS.readyState===1) WS.send(JSON.stringify({ type:'move', x:playerPos.x, y:playerPos.y }));
+    }
+  }
+
+  // Camera follows player
+  const canW = canvas.width, canH = canvas.height;
+  camX = playerPos.x * TILE - canW/2;
+  camY = playerPos.y * TILE - canH/2;
+  camX = Math.max(0, Math.min(MAP_W*TILE - canW, camX));
+  camY = Math.max(0, Math.min(MAP_H*TILE - canH, camY));
+
+  // Particles
+  particles = particles.filter(p => { p.life -= dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 80*dt; return p.life > 0; });
+
+  // Skill cooldown UI
+  updateSkillCooldownUI();
+}
+
+function isWalkable(x, y) {
+  const tx = Math.floor(x), ty = Math.floor(y);
+  if (tx<0||ty<0||tx>=MAP_W||ty>=MAP_H) return false;
+  return tileMap[ty][tx] !== 1;
+}
+
+function worldToScreen(wx, wy) {
+  return { x: wx*TILE - camX, y: wy*TILE - camY };
+}
+
+function render() {
+  const W = canvas.width, H = canvas.height;
+  const SS = SpriteEngine.SIZE; // 48px per tile
+
+  ctx.fillStyle = '#0a0608';
+  ctx.fillRect(0,0,W,H);
+
+  // ── TILES (pixel art) ────────────────────────────────────
+  const startTX = Math.max(0, Math.floor(camX/SS)-1);
+  const startTY = Math.max(0, Math.floor(camY/SS)-1);
+  const endTX   = Math.min(MAP_W, startTX + Math.ceil(W/SS)+2);
+  const endTY   = Math.min(MAP_H, startTY + Math.ceil(H/SS)+2);
+
+  for (let ty = startTY; ty < endTY; ty++) {
+    for (let tx = startTX; tx < endTX; tx++) {
+      const t = tileMap[ty][tx];
+      const sx = tx*SS - camX, sy = ty*SS - camY;
+      const variant = SpriteEngine.getTileVariant(tx, ty);
+      const sprite = SpriteEngine.getTile(t, variant);
+      ctx.drawImage(sprite, sx, sy, SS, SS);
+    }
+  }
+
+  // ── MONSTERS (pixel art) ─────────────────────────────────
+  for (const m of monsters) {
+    const s = worldToScreen(m.pos_x, m.pos_y);
+    if (s.x < -SS||s.x > W+SS||s.y < -SS||s.y > H+SS) continue;
+    const sx = s.x, sy = s.y;
+    const cx = sx + SS/2, cy = sy + SS/2;
+    const isSelected = selectedMonster && selectedMonster.id === m.id;
+
+    // Selection ring
+    if (isSelected) {
+      ctx.strokeStyle = '#ffd700';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([4,3]);
+      ctx.beginPath(); ctx.arc(cx, cy+SS*0.1, SS*0.55, 0, Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Draw pixel art sprite
+    const sprite = SpriteEngine.getMonster(m.template_id || 'demon');
+    ctx.drawImage(sprite, sx, sy, SS, SS);
+
+    // HP bar
+    const hpPct = Math.max(0, m.hp / m.max_hp);
+    const barW = SS - 4, barX = sx + 2, barY = sy - 10;
+    ctx.fillStyle = '#1a0808';
+    ctx.fillRect(barX, barY, barW, 5);
+    ctx.fillStyle = hpPct > 0.6 ? '#27ae60' : hpPct > 0.3 ? '#f39c12' : '#e74c3c';
+    ctx.fillRect(barX, barY, Math.floor(barW * hpPct), 5);
+    ctx.strokeStyle = '#00000088'; ctx.lineWidth = 0.5;
+    ctx.strokeRect(barX, barY, barW, 5);
+
+    // Name label
+    ctx.fillStyle = m.color || '#e74c3c';
+    ctx.font = 'bold 9px Cinzel,serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(m.name, cx, barY - 2);
+  }
+
+  // ── OTHER PLAYERS (pixel art) ────────────────────────────
+  for (const op of otherPlayers) {
+    const s = worldToScreen(op.pos_x, op.pos_y);
+    if (s.x < -SS||s.x > W+SS||s.y < -SS||s.y > H+SS) continue;
+    const sx = s.x, sy = s.y;
+    const cx = sx + SS/2;
+
+    const sprite = SpriteEngine.getPlayer(op.class || 'warrior', 1);
+    ctx.globalAlpha = 0.92;
+    ctx.drawImage(sprite, sx, sy, SS, SS);
+    ctx.globalAlpha = 1;
+
+    // Name label
+    ctx.fillStyle = '#f0c040';
+    ctx.font = 'bold 10px Cinzel,serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(op.username, cx, sy - 4);
+  }
+
+  // ── LOCAL PLAYER (pixel art + glow) ─────────────────────
+  {
+    const s = worldToScreen(playerPos.x, playerPos.y);
+    const sx = s.x, sy = s.y;
+    const cx = sx + SS/2, cy = sy + SS/2;
+    const cls = PLAYER ? PLAYER.class : 'warrior';
+    const clsGlow = { warrior:'#c0392b', rogue:'#8e44ad', mage:'#2980b9' };
+
+    // Player glow halo
+    const grd = ctx.createRadialGradient(cx, cy, 4, cx, cy, SS*0.7);
+    grd.addColorStop(0, (clsGlow[cls]||'#fff')+'55');
+    grd.addColorStop(1, 'transparent');
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(cx, cy, SS*0.7, 0, Math.PI*2); ctx.fill();
+
+    const sprite = SpriteEngine.getPlayer(cls, 0);
+    ctx.drawImage(sprite, sx, sy, SS, SS);
+
+    // Player name + indicator arrow
+    ctx.fillStyle = '#f0d060';
+    ctx.font = 'bold 11px Cinzel,serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(PLAYER ? PLAYER.username : 'Hero', cx, sy - 4);
+
+    // Arrow above player head
+    ctx.fillStyle = '#f0d060';
+    ctx.beginPath();
+    ctx.moveTo(cx, sy - 18);
+    ctx.lineTo(cx - 5, sy - 12);
+    ctx.lineTo(cx + 5, sy - 12);
+    ctx.closePath(); ctx.fill();
+  }
+
+  // ── FLOATING DAMAGE TEXTS ────────────────────────────────
+  for (const ft of floatingTexts) {
+    ctx.globalAlpha = Math.max(0, ft.life);
+    ctx.strokeStyle = '#00000088';
+    ctx.lineWidth = 3;
+    ctx.font = `bold ${ft.size}px Cinzel,serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.strokeText(ft.text, ft.x - camX + SS/2, ft.y - camY - ft.offset);
+    ctx.fillStyle = ft.color;
+    ctx.fillText(ft.text, ft.x - camX + SS/2, ft.y - camY - ft.offset);
+    ft.offset += 45 * (1/60);
+    ft.life -= 0.018;
+  }
+  floatingTexts = floatingTexts.filter(f => f.life > 0);
+  ctx.globalAlpha = 1;
+
+  // ── PARTICLES ────────────────────────────────────────────
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x - camX, p.y - camY, p.size, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function renderMinimap() {
+  if (!miniCtx) return;
+  const mW = 128, mH = 128;
+  const scaleX = mW/MAP_W, scaleY = mH/MAP_H;
+  miniCtx.fillStyle = '#0a0608'; miniCtx.fillRect(0,0,mW,mH);
+  for (let ty=0;ty<MAP_H;ty++) for (let tx=0;tx<MAP_W;tx++) {
+    const t = tileMap[ty][tx];
+    if (t === 0) { miniCtx.fillStyle='#1e141a'; miniCtx.fillRect(tx*scaleX,ty*scaleY,scaleX,scaleY); }
+    if (t === 1) miniCtx.fillStyle='#0a0608';
+  }
+  for (const m of monsters) {
+    miniCtx.fillStyle = m.color||'#e74c3c';
+    miniCtx.fillRect(m.pos_x*scaleX-1, m.pos_y*scaleY-1, 3, 3);
+  }
+  for (const op of otherPlayers) {
+    miniCtx.fillStyle='#f0c040'; miniCtx.fillRect(op.pos_x*scaleX-1.5, op.pos_y*scaleY-1.5, 3, 3);
+  }
+  miniCtx.fillStyle='#fff'; miniCtx.fillRect(playerPos.x*scaleX-2, playerPos.y*scaleY-2, 4, 4);
+}
+
+function spawnParticles(wx, wy, color='#e74c3c', count=8) {
+  for (let i=0;i<count;i++) {
+    const angle = Math.random()*Math.PI*2, spd = 30+Math.random()*80;
+    particles.push({ x:wx*TILE+TILE/2, y:wy*TILE+TILE/2, vx:Math.cos(angle)*spd, vy:Math.sin(angle)*spd-60, size:2+Math.random()*4, color, life:0.8+Math.random()*0.4 });
+  }
+}
+
+function addFloatingText(wx, wy, text, color='#ff6644', size=16) {
+  floatingTexts.push({ x:wx*TILE, y:wy*TILE, text, color, size, life:1, offset:0 });
+}
+
+// ============================================================
+// CANVAS INPUT
+// ============================================================
+function onCanvasClick(e) {
+  const rect = canvas.getBoundingClientRect();
+  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+  const wx = (sx + camX) / TILE, wy = (sy + camY) / TILE;
+
+  // Check if clicked on a monster
+  let clickedMonster = null;
+  for (const m of monsters) {
+    const dx = (m.pos_x + 0.5) - wx, dy = (m.pos_y + 0.5) - wy;
+    if (Math.sqrt(dx*dx+dy*dy) < 0.8) { clickedMonster = m; break; }
+  }
+
+  if (clickedMonster) {
+    selectedMonster = clickedMonster;
+    attackMonster(clickedMonster.id);
+  } else {
+    selectedMonster = null;
+    targetPos = { x: wx, y: wy };
+  }
+}
+
+let lastTooltipItem = null;
+function onCanvasMouseMove(e) { /* Could show area info */ }
+
+// ============================================================
+// WEBSOCKET
+// ============================================================
+function connectWebSocket() {
+  const wsUrl = API.replace(/^http/, 'ws') + `/ws?token=${TOKEN}`;
+  WS = new WebSocket(wsUrl);
+
+  WS.onopen = () => {
+    addChat('⚔ Connected to realm', 'system');
+    if (PLAYER) {
+      playerPos = { x: PLAYER.pos_x||16, y: PLAYER.pos_y||16 };
+    }
+  };
+
+  WS.onmessage = (e) => {
+    try { handleWSMessage(JSON.parse(e.data)); } catch(err) { console.error(err); }
+  };
+
+  WS.onclose = () => {
+    addChat('⚠ Disconnected from realm. Reconnecting...', 'system');
+    setTimeout(connectWebSocket, 3000);
+  };
+
+  WS.onerror = (e) => console.error('WS error', e);
+}
+
+function handleWSMessage(msg) {
+  switch(msg.type) {
+    case 'welcome':
+      monsters = msg.monsters || [];
+      updateHUD();
+      break;
+
+    case 'monsters_update':
+      monsters = msg.monsters || [];
+      break;
+
+    case 'players_update':
+      otherPlayers = (msg.players||[]).filter(p => PLAYER && p.id !== PLAYER.id);
+      document.getElementById('online-display').textContent = `${msg.players.length} Online`;
+      break;
+
+    case 'attack_result':
+      if (msg.isCrit) {
+        const m = monsters.find(x=>x.id===msg.monster_id);
+        if (m) { addFloatingText(m.pos_x, m.pos_y, `CRIT! ${msg.damage}`, '#ff2222', 22); spawnParticles(m.pos_x, m.pos_y, '#ff4444', 12); notify(`💥 CRIT! ${msg.damage} damage`, 'crit'); }
+      } else {
+        const m = monsters.find(x=>x.id===msg.monster_id);
+        if (m) { addFloatingText(m.pos_x, m.pos_y, `-${msg.damage}`, '#ffaa44'); spawnParticles(m.pos_x, m.pos_y, '#c0392b', 5); }
+      }
+      // Update monster hp locally
+      const mIdx = monsters.findIndex(x=>x.id===msg.monster_id);
+      if (mIdx>=0) monsters[mIdx].hp = msg.monster_hp;
+      if (msg.monster_died) monsters = monsters.filter(x=>x.id!==msg.monster_id);
+      break;
+
+    case 'skill_result':
+      addFloatingText(playerPos.x, playerPos.y-1, msg.skill+' +'+msg.damage, '#a29bfe', 14);
+      break;
+
+    case 'kill_reward':
+      notify(`⚔ Killed ${msg.monster}! +${msg.xp}XP +${msg.gold}◈`, 'xp');
+      if (msg.drops && msg.drops.length) {
+        msg.drops.forEach(d => notify(`🎁 Dropped: ${d.name} [${d.rarity.toUpperCase()}]`, 'drop'));
+        // Refresh inventory
+        refreshInventory();
+      }
+      if (msg.leveledUp) {
+        notify(`🌟 LEVEL UP! You are now level ${msg.level}!`, 'level');
+        spawnParticles(playerPos.x, playerPos.y, '#f0c040', 20);
+      }
+      if (PLAYER) { PLAYER.level = msg.level; PLAYER.exp = msg.total_xp; PLAYER.gold = (PLAYER.gold||0)+msg.gold; updateHUD(); }
+      break;
+
+    case 'player_damaged':
+      if (PLAYER) { PLAYER.hp = msg.hp; updateHUD(); }
+      addFloatingText(playerPos.x, playerPos.y, `-${msg.damage}`, '#ff4444');
+      break;
+
+    case 'player_died':
+      notify(`💀 You died! Lost ${msg.gold_lost}◈`, 'death');
+      if (PLAYER) PLAYER.hp = 0;
+      updateHUD();
+      setTimeout(() => {
+        if (WS&&WS.readyState===1) WS.send(JSON.stringify({type:'respawn'}));
+      }, 2000);
+      break;
+
+    case 'respawned':
+      if (PLAYER) PLAYER.hp = msg.hp;
+      playerPos = { x: msg.pos_x, y: msg.pos_y };
+      updateHUD();
+      notify('✨ Respawned!', 'xp');
+      break;
+
+    case 'level_up':
+      if (PLAYER) { PLAYER.level=msg.level; PLAYER.max_hp=msg.max_hp; PLAYER.base_dmg=msg.base_dmg; PLAYER.crit_chance=msg.crit_chance; }
+      updateHUD(); buildSkillBar();
+      break;
+
+    case 'chat':
+      addChat(`${msg.from}: ${msg.text}`, msg.class||'warrior');
+      break;
+
+    case 'player_joined':
+      addChat(`⚔ ${msg.player.username} has entered the realm`, 'system');
+      break;
+
+    case 'player_left':
+      otherPlayers = otherPlayers.filter(p=>p.id!==msg.id);
+      break;
+
+    case 'skill_denied':
+      notify(`⏳ ${msg.skill} cooling down: ${Math.ceil(msg.remaining/1000)}s`, 'xp');
+      break;
+  }
+}
+
+// ============================================================
+// COMBAT
+// ============================================================
+function attackMonster(monsterId) {
+  if (!WS || WS.readyState!==1) return;
+  WS.send(JSON.stringify({ type:'attack', monster_id:monsterId }));
+}
+
+// ============================================================
+// SKILLS
+// ============================================================
+const SKILL_ICONS = {
+  Cleave:'🌀', 'Shield Bash':'🛡', 'War Cry':'📯',
+  Backstab:'🗡', 'Smoke Bomb':'💨', 'Shadow Step':'👣',
+  Fireball:'🔥', 'Ice Nova':'❄️', Teleport:'⚡'
+};
+const CLASS_SKILLS = {
+  warrior: ['Cleave','Shield Bash','War Cry'],
+  rogue:   ['Backstab','Smoke Bomb','Shadow Step'],
+  mage:    ['Fireball','Ice Nova','Teleport']
+};
+const skillCooldowns = {}; // name → expiry ts
+
+function buildSkillBar() {
+  const cls = PLAYER ? PLAYER.class : 'warrior';
+  const skills = CLASS_SKILLS[cls] || [];
+  const bar = document.getElementById('hud-skills');
+  bar.innerHTML = '';
+  skills.forEach((skill, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'skill-btn'; btn.id = 'skill-'+i;
+    btn.innerHTML = `<span class="skill-icon">${SKILL_ICONS[skill]||'⚔'}</span>${skill}`;
+    btn.title = skill;
+    btn.onclick = () => useSkill(skill);
+    bar.appendChild(btn);
+  });
+}
+
+function useSkill(skillName) {
+  if (!WS || WS.readyState!==1) return;
+  const targetId = selectedMonster ? selectedMonster.id : null;
+  WS.send(JSON.stringify({ type:'skill', skill_name:skillName, target_id:targetId }));
+  // Local cooldown tracking
+  const CONFIG_CDS = { warrior:{Cleave:8000,'Shield Bash':12000,'War Cry':20000}, rogue:{Backstab:6000,'Smoke Bomb':15000,'Shadow Step':10000}, mage:{Fireball:5000,'Ice Nova':12000,Teleport:8000} };
+  const cls = PLAYER ? PLAYER.class : 'warrior';
+  const cd = (CONFIG_CDS[cls]||{})[skillName] || 8000;
+  skillCooldowns[skillName] = Date.now() + cd;
+}
+
+function updateSkillCooldownUI() {
+  const cls = PLAYER ? PLAYER.class : 'warrior';
+  const skills = CLASS_SKILLS[cls] || [];
+  skills.forEach((skill, i) => {
+    const btn = document.getElementById('skill-'+i);
+    if (!btn) return;
+    const expiry = skillCooldowns[skill] || 0;
+    const remaining = expiry - Date.now();
+    let overlay = btn.querySelector('.skill-cd-overlay');
+    if (remaining > 0) {
+      if (!overlay) { overlay = document.createElement('div'); overlay.className='skill-cd-overlay'; btn.appendChild(overlay); }
+      overlay.textContent = Math.ceil(remaining/1000)+'s';
+      btn.disabled = true;
+    } else {
+      if (overlay) overlay.remove();
+      btn.disabled = false;
+    }
+  });
+}
+
+function handleHotkey(e) {
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  const cls = PLAYER ? PLAYER.class : 'warrior';
+  const skills = CLASS_SKILLS[cls] || [];
+  if (e.key==='1' && skills[0]) useSkill(skills[0]);
+  if (e.key==='2' && skills[1]) useSkill(skills[1]);
+  if (e.key==='3' && skills[2]) useSkill(skills[2]);
+  if (e.key==='i'||e.key==='I') togglePanel('panel-inventory');
+  if (e.key==='c'||e.key==='C') togglePanel('panel-char');
+  if (e.key==='m'||e.key==='M') openMarket();
+  if (e.key==='Escape') { ['panel-inventory','panel-market','panel-char','panel-chat','panel-cosmetics','panel-leaderboard'].forEach(hidePanel); }
+}
+
+// ============================================================
+// HUD UPDATE
+// ============================================================
+function updateHUD() {
+  if (!PLAYER) return;
+  const maxHp = PLAYER.max_hp || 100;
+  const hp = Math.max(0, PLAYER.hp||0);
+  document.getElementById('hp-fill').style.width = (hp/maxHp*100)+'%';
+  document.getElementById('hp-text').textContent = `${hp}/${maxHp}`;
+
+  // XP
+  const level = PLAYER.level || 1;
+  const xpRequired = 100 * Math.pow(2, level-1);
+  const xpPct = Math.min(100, ((PLAYER.exp||0)/xpRequired)*100);
+  document.getElementById('xp-fill').style.width = xpPct+'%';
+  document.getElementById('xp-text').textContent = `${PLAYER.exp||0}/${xpRequired}`;
+
+  document.getElementById('hud-name').textContent  = PLAYER.username;
+  document.getElementById('hud-level').textContent = `Lvl ${level} ${capitalize(PLAYER.class)}`;
+  document.getElementById('hud-gold').textContent  = (PLAYER.gold||0).toLocaleString();
+
+  // Character panel
+  document.getElementById('cs-class').textContent = capitalize(PLAYER.class||'warrior');
+  document.getElementById('cs-level').textContent = level;
+  document.getElementById('cs-hp').textContent    = `${hp}/${maxHp}`;
+  document.getElementById('cs-dmg').textContent   = PLAYER.base_dmg||0;
+  document.getElementById('cs-crit').textContent  = `${(PLAYER.crit_chance||0).toFixed(1)}%`;
+  document.getElementById('cs-kills').textContent = PLAYER.kills||0;
+  document.getElementById('cs-gold').textContent  = `◈ ${(PLAYER.gold||0).toLocaleString()}`;
+}
+
+// ============================================================
+// INVENTORY
+// ============================================================
+async function refreshInventory() {
+  try {
+    const data = await apiFetch('/api/player/me');
+    PLAYER = data;
+    updateHUD();
+    renderInventory();
+    renderEquipment();
+    populateSellSelect();
+  } catch(e) {}
+}
+
+function renderInventory() {
+  if (!PLAYER) return;
+  const grid = document.getElementById('inv-grid');
+  const items = PLAYER.inventory_items || [];
+  const equip = PLAYER.equipment || {};
+  const equippedIds = Object.values(equip);
+  grid.innerHTML = '';
+
+  if (!items.length) { grid.innerHTML = '<div class="inv-empty" style="grid-column:span 5">Your inventory is empty.<br>Slay monsters to find items!</div>'; return; }
+
+  items.forEach(item => {
+    const slot = document.createElement('div');
+    slot.className = 'inv-slot' + (equippedIds.includes(item.id) ? ' equipped' : '');
+    slot.style.position = 'relative';
+
+    // Pixel art icon via canvas
+    const iconCanvas = SpriteEngine.getItemIcon(item.type || 'sword', item.rarity || 'common');
+    const img = document.createElement('canvas');
+    img.width = 30; img.height = 30;
+    img.style.imageRendering = 'pixelated';
+    const ictx = img.getContext('2d');
+    ictx.drawImage(iconCanvas, 0, 0, 30, 30);
+
+    const dot = document.createElement('span');
+    dot.className = 'rarity-dot';
+    dot.style.background = RARITY_COLORS[item.rarity] || '#aaa';
+
+    slot.appendChild(img);
+    slot.appendChild(dot);
+    slot.onclick = (e) => showItemTooltip(e, item);
+    grid.appendChild(slot);
+  });
+
+  document.getElementById('inv-count').textContent = `${items.length}/50 slots`;
+}
+
+function renderEquipment() {
+  if (!PLAYER) return;
+  const slots = document.getElementById('equip-slots');
+  const equip = PLAYER.equipment || {};
+  const items = PLAYER.inventory_items || [];
+  const SLOT_NAMES = ['sword','axe','staff','armor','helm','ring'];
+  const icons = { sword:'⚔️', axe:'🪓', staff:'🔮', armor:'🛡️', ring:'💍', helm:'⛑️' };
+  slots.innerHTML = '';
+  SLOT_NAMES.forEach(slot => {
+    const itemId = equip[slot];
+    const item = itemId ? items.find(i=>i.id===itemId) : null;
+    const div = document.createElement('div');
+    div.className = 'equip-slot';
+    if (item) {
+      div.innerHTML = `<span style="font-size:18px">${icons[slot]}</span><div><div class="slot-label">${slot.toUpperCase()}</div><div class="slot-item" style="color:${RARITY_COLORS[item.rarity]||'#aaa'}">${item.name}</div></div>`;
+      div.onclick = (e) => showItemTooltip(e, item);
+    } else {
+      div.innerHTML = `<span style="font-size:18px;opacity:0.3">${icons[slot]}</span><div class="slot-label" style="font-size:10px;color:var(--border2)">${slot.toUpperCase()}<br>Empty</div>`;
+    }
+    slots.appendChild(div);
+  });
+}
+
+const RARITY_COLORS = { common:'#9e9e9e', uncommon:'#4caf50', rare:'#2196f3', epic:'#9c27b0', legendary:'#ff9800' };
+
+function showItemTooltip(e, item) {
+  selectedItem = item;
+  const tt = document.getElementById('item-tooltip');
+  document.getElementById('tt-name').textContent = item.name;
+  document.getElementById('tt-name').style.color = RARITY_COLORS[item.rarity]||'#fff';
+  document.getElementById('tt-rarity').textContent = item.rarity.toUpperCase();
+  document.getElementById('tt-rarity').style.color = RARITY_COLORS[item.rarity]||'#aaa';
+
+  const stats = item.stats || {};
+  document.getElementById('tt-stats').innerHTML = `
+    ${stats.dmg  ? `<div class="tt-stat"><span>⚔ Damage</span><span class="stat-val">+${stats.dmg}</span></div>` : ''}
+    ${stats.hp   ? `<div class="tt-stat"><span>❤ HP</span><span class="stat-val">+${stats.hp}</span></div>` : ''}
+    ${stats.crit ? `<div class="tt-stat"><span>💥 Crit</span><span class="stat-val">+${stats.crit.toFixed(1)}%</span></div>` : ''}
+    <div class="tt-stat"><span>◈ Vendor</span><span class="stat-val">${stats.vendor_gold||0} gold</span></div>
+  `;
+
+  const equip = PLAYER ? (PLAYER.equipment||{}) : {};
+  const equippedIds = Object.values(equip);
+  const isEquipped = equippedIds.includes(item.id);
+
+  document.getElementById('tt-actions').innerHTML = `
+    <button class="tt-btn equip" onclick="${isEquipped ? 'unequipItem()' : 'equipItem()'}">${isEquipped ? 'Unequip' : 'Equip'}</button>
+    <button class="tt-btn sell" onclick="vendorSell()">Vendor</button>
+    <button class="tt-btn list" onclick="quickListItem()">List</button>
+  `;
+
+  tt.style.display = 'block';
+  tt.style.left = Math.min(e.clientX+10, window.innerWidth-290)+'px';
+  tt.style.top  = Math.min(e.clientY-10, window.innerHeight-200)+'px';
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#item-tooltip') && !e.target.closest('.inv-slot') && !e.target.closest('.equip-slot')) {
+    document.getElementById('item-tooltip').style.display = 'none';
+  }
+});
+
+async function equipItem() {
+  if (!selectedItem) return;
+  try {
+    await apiFetch('/api/player/equip', 'POST', { item_id: selectedItem.id });
+    document.getElementById('item-tooltip').style.display='none';
+    await refreshInventory();
+    notify(`✅ Equipped ${selectedItem.name}`, 'xp');
+  } catch(e) { notify(`❌ ${e.message}`, 'death'); }
+}
+
+async function unequipItem() {
+  if (!selectedItem) return;
+  try {
+    await apiFetch('/api/player/unequip', 'POST', { slot: selectedItem.type });
+    document.getElementById('item-tooltip').style.display='none';
+    await refreshInventory();
+  } catch(e) { notify(`❌ ${e.message}`, 'death'); }
+}
+
+async function vendorSell() {
+  if (!selectedItem) return;
+  if (!confirm(`Sell ${selectedItem.name} to vendor?`)) return;
+  try {
+    const r = await apiFetch('/api/player/vendor', 'POST', { item_id: selectedItem.id });
+    document.getElementById('item-tooltip').style.display='none';
+    notify(`◈ Sold for ${r.gold_received} gold!`, 'gold');
+    await refreshInventory();
+  } catch(e) { notify(`❌ ${e.message}`, 'death'); }
+}
+
+function quickListItem() {
+  if (!selectedItem) return;
+  document.getElementById('item-tooltip').style.display='none';
+  document.getElementById('sell-item-select').value = selectedItem.id;
+  openMarket();
+}
+
+function populateSellSelect() {
+  const sel = document.getElementById('sell-item-select');
+  const items = PLAYER ? (PLAYER.inventory_items||[]) : [];
+  const equippedIds = PLAYER ? Object.values(PLAYER.equipment||{}) : [];
+  sel.innerHTML = '<option value="">Select item from inventory...</option>';
+  items.filter(i=>!equippedIds.includes(i.id)).forEach(i => {
+    const opt = document.createElement('option');
+    opt.value = i.id; opt.textContent = `[${i.rarity.toUpperCase()}] ${i.name}`;
+    sel.appendChild(opt);
+  });
+}
+
+// ============================================================
+// MARKETPLACE
+// ============================================================
+async function openMarket() {
+  await refreshInventory();
+  showPanel('panel-market');
+  loadMarket();
+}
+
+async function loadMarket() {
+  const rarity = document.getElementById('mkt-rarity').value;
+  const type   = document.getElementById('mkt-type').value;
+  const sort   = document.getElementById('mkt-sort').value;
+  const list   = document.getElementById('market-list');
+  list.innerHTML = '<div class="inv-empty">Loading...</div>';
+
+  try {
+    let url = `/api/market?sort=${sort}&limit=50`;
+    if (rarity) url += `&rarity=${rarity}`;
+    if (type)   url += `&type=${type}`;
+    const data = await apiFetch(url);
+    const listings = data.listings || [];
+    if (!listings.length) { list.innerHTML = '<div class="inv-empty">No items listed.</div>'; return; }
+
+    list.innerHTML = '';
+    listings.forEach(l => {
+      const item = document.createElement('div');
+      item.className = 'market-item';
+      item.onclick = () => buyMarketItem(l.id, l.name, l.price);
+
+      // Pixel art icon
+      const iconCanvas = SpriteEngine.getItemIcon(l.type || 'sword', l.rarity || 'common');
+      const img = document.createElement('canvas');
+      img.width = 30; img.height = 30;
+      img.style.imageRendering = 'pixelated';
+      img.style.minWidth = '30px';
+      img.getContext('2d').drawImage(iconCanvas, 0, 0, 30, 30);
+
+      item.innerHTML = `
+        <div class="market-item-info">
+          <div class="market-item-name" style="color:${RARITY_COLORS[l.rarity]||'#aaa'}">${l.name}</div>
+          <div class="market-item-sub">[${l.rarity.toUpperCase()}] ${l.type} · Seller: ${l.seller}</div>
+        </div>
+        <div class="market-item-price">${l.price.toLocaleString()}</div>
+      `;
+      item.insertBefore(img, item.firstChild);
+      list.appendChild(item);
+    });
+  } catch(e) { list.innerHTML = `<div class="inv-empty">${e.message}</div>`; }
+}
+
+async function buyMarketItem(listingId, name, price) {
+  if (!confirm(`Buy ${name} for ◈${price}?`)) return;
+  try {
+    const r = await apiFetch('/api/market/buy', 'POST', { listing_id: listingId });
+    notify(`✅ Bought ${r.item.name} for ◈${r.gold_spent}`, 'gold');
+    await refreshInventory();
+    loadMarket();
+  } catch(e) { notify(`❌ ${e.message}`, 'death'); }
+}
+
+async function listItemOnMarket() {
+  const itemId = document.getElementById('sell-item-select').value;
+  const price  = parseInt(document.getElementById('sell-price').value);
+  if (!itemId) { notify('❌ Select an item to list', 'death'); return; }
+  if (!price || price < 1) { notify('❌ Enter a valid price', 'death'); return; }
+  try {
+    await apiFetch('/api/market/list', 'POST', { item_id: itemId, price });
+    notify(`✅ Item listed for ◈${price}!`, 'gold');
+    document.getElementById('sell-price').value = '';
+    await refreshInventory();
+    loadMarket();
+  } catch(e) { notify(`❌ ${e.message}`, 'death'); }
+}
+
+// ============================================================
+// COSMETICS
+// ============================================================
+async function loadCosmetics() {
+  try {
+    const data = await apiFetch('/api/cosmetics');
+    const grid = document.getElementById('cosmetics-grid');
+    const icons = { cape:'🧣', aura:'✨', skin:'🎭', weapon_fx:'⚡', wings:'🕊', cloak:'🌑', full_set:'👑' };
+    grid.innerHTML = (data.cosmetics||[]).map(c => {
+      const owned = ownedCosmetics.includes(c.id);
+      const price = (c.price_cents/100).toFixed(2);
+      return `<div class="cosmetic-card ${owned?'owned':''}" onclick="buyCosmetic('${c.id}','${c.name}',${c.price_cents})">
+        <span class="cosmetic-icon">${icons[c.type]||'🎁'}</span>
+        <div class="cosmetic-name">${c.name}</div>
+        <div class="cosmetic-price">${owned?'✅ OWNED':'$'+price}</div>
+        ${c.supply>0?`<div class="cosmetic-supply">${c.supply - c.sold_count} left</div>`:''}
+      </div>`;
+    }).join('');
+  } catch(e) { console.error(e); }
+}
+
+async function buyCosmetic(id, name, priceCents) {
+  if (ownedCosmetics.includes(id)) { notify('You already own this!', 'xp'); return; }
+  if (!confirm(`Purchase ${name} for $${(priceCents/100).toFixed(2)}?`)) return;
+  try {
+    await apiFetch('/api/cosmetics/buy', 'POST', { cosmetic_id: id });
+    ownedCosmetics.push(id);
+    notify(`✅ Purchased ${name}!`, 'level');
+    loadCosmetics();
+  } catch(e) { notify(`❌ ${e.message}`, 'death'); }
+}
+
+function openFreecash() {
+  window.open('https://freecash.com/?ref=diablorpg', '_blank');
+}
+
+// ============================================================
+// LEADERBOARD
+// ============================================================
+async function loadLeaderboard() {
+  try {
+    const data = await apiFetch('/api/leaderboard');
+    const list = document.getElementById('lb-list');
+    list.innerHTML = (data.leaderboard||[]).map((p,i) => `
+      <div class="lb-row">
+        <span class="lb-rank ${i<3?'top':''}">${i+1}</span>
+        <span class="lb-name">${p.username}</span>
+        <span class="lb-level">Lv.${p.level}</span>
+        <span class="lb-kills">⚔${p.kills}</span>
+      </div>
+    `).join('');
+  } catch(e) {}
+}
+
+// ============================================================
+// CHAT
+// ============================================================
+function addChat(text, cls='warrior') {
+  const msgs = document.getElementById('chat-msgs');
+  if (!msgs) return;
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + (cls==='system' ? 'system' : '');
+  if (cls !== 'system') {
+    const parts = text.split(':');
+    const name = parts[0], rest = parts.slice(1).join(':');
+    div.innerHTML = `<span class="chat-user ${cls}">${name}</span>:${rest}`;
+  } else {
+    div.textContent = text;
+  }
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  if (WS && WS.readyState===1) WS.send(JSON.stringify({ type:'chat', text }));
+  input.value = '';
+}
+
+// ============================================================
+// NOTIFICATIONS
+// ============================================================
+function notify(text, type='xp') {
+  const container = document.getElementById('notifications');
+  const notif = document.createElement('div');
+  notif.className = `notif ${type}`;
+  notif.textContent = text;
+  container.appendChild(notif);
+  setTimeout(() => { notif.style.transition='opacity .5s'; notif.style.opacity='0'; setTimeout(()=>notif.remove(),500); }, 3000);
+}
+
+// ============================================================
+// PANELS
+// ============================================================
+function showPanel(id) { document.getElementById(id).style.display='block'; makeDraggable(document.getElementById(id)); }
+function hidePanel(id) { document.getElementById(id).style.display='none'; }
+function togglePanel(id) {
+  const el = document.getElementById(id);
+  if (el.style.display==='none'||!el.style.display) {
+    showPanel(id);
+    if (id==='panel-inventory') { refreshInventory(); }
+    if (id==='panel-char') { refreshInventory(); }
+    if (id==='panel-cosmetics') { loadCosmetics(); }
+    if (id==='panel-leaderboard') { loadLeaderboard(); }
+  } else {
+    hidePanel(id);
+  }
+}
+
+function makeDraggable(el) {
+  const header = el.querySelector('.panel-header');
+  if (!header || header._draggable) return;
+  header._draggable = true;
+  let ox, oy, startX, startY;
+  header.addEventListener('mousedown', e => {
+    startX = e.clientX; startY = e.clientY;
+    const rect = el.getBoundingClientRect();
+    ox = rect.left; oy = rect.top;
+    el.style.transform = 'none';
+    el.style.left = ox+'px'; el.style.top = oy+'px';
+    el.style.right = 'auto'; el.style.bottom = 'auto';
+    function onMove(e2) {
+      el.style.left = (ox + e2.clientX - startX)+'px';
+      el.style.top  = (oy + e2.clientY - startY)+'px';
+    }
+    function onUp() { document.removeEventListener('mousemove',onMove); document.removeEventListener('mouseup',onUp); }
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function capitalize(s) { return s ? s.charAt(0).toUpperCase()+s.slice(1) : ''; }
+</script>
+</body>
+</html>
